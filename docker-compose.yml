@@ -1,0 +1,15 @@
+services:
+  qna-dashboard:
+    build: .
+    container_name: hsscience-qna
+    restart: unless-stopped
+    ports:
+      - "8766:8766"
+    volumes:
+      - ./data:/app/data
+      - ./output:/app/output
+      - ./logs:/app/logs
+    environment:
+      - TZ=Asia/Seoul
+      - HOST=0.0.0.0
+      - PORT=8766

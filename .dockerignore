@@ -1,0 +1,12 @@
+.venv/
+.git/
+.gitignore
+.env
+data/
+output/
+logs/
+__pycache__/
+*.pyc
+crawler.py
+classifier.py
+README.md

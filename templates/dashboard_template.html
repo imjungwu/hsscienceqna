@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>2022 개정 통합과학 인강 Q&amp;A 분석 대시보드</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-sub: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --mega: #0284c7;
+    --mega-soft: #e0f2fe;
+    --bgb: #7c3aed;
+    --bgb-soft: #f3e8ff;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 4px;
+  }
+  .meta-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .kpi-val {
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-sub {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .filter-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+  }
+  .filter-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(130px, 1fr)) minmax(190px, 1.4fr) auto;
+    gap: 10px;
+    align-items: end;
+  }
+  @media (max-width: 1024px) {
+    .filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .wrap { padding: 16px 12px 48px; }
+    .filter-row { grid-template-columns: 1fr; }
+    .edit-sub { min-width: 0; width: 100%; flex: 1 1 100%; }
+  }
+  .field label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field select, .field input {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 10px;
+    font-size: 0.9rem;
+    background: var(--surface-sub);
+    color: var(--text);
+    outline: none;
+  }
+  .field select:focus, .field input:focus {
+    border-color: var(--primary);
+    background: #fff;
+  }
+  .btn {
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-sub);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover { background: #e2e8f0; }
+  .btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .chips:empty { display: none; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .chip button {
+    border: none;
+    background: none;
+    color: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1000px) { .charts-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  .card-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .seg {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    padding: 3px;
+    border-radius: 9px;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .seg button.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .chart-box {
+    position: relative;
+    height: 340px;
+  }
+  .chart-box.tall { height: 420px; }
+  .top-concepts {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+  }
+  .concept-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .concept-row:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .concept-name { font-size: 0.88rem; font-weight: 600; }
+  .concept-cnt {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 9px;
+    flex-shrink: 0;
+  }
+  .drill-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .drill-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .drill-tools label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .drill-select {
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 8px;
+    font-size: 0.82rem;
+    background: var(--surface-sub);
+    color: var(--text);
+  }
+  .btn-sm {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-sub);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { background: #e2e8f0; }
+  .drill-table {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .drill-thead, .q-row {
+    display: grid;
+    grid-template-columns: 52px 54px minmax(0, 1fr) 110px 92px 22px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .drill-thead {
+    height: 34px;
+    background: var(--surface-sub);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .q-item {
+    border-bottom: 1px solid var(--border);
+  }
+  .q-item:last-child { border-bottom: none; }
+  .q-row {
+    min-height: 42px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    cursor: pointer;
+    transition: background 0.12s;
+    outline: none;
+  }
+  .q-row:hover, .q-row:focus-visible { background: #f8fafc; }
+  .q-item.open .q-row { background: #f1f5f9; }
+  .q-site {
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .q-site.mega { color: var(--mega); }
+  .q-site.bgb { color: var(--bgb); }
+  .q-code {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 1px 6px;
+    text-align: center;
+    width: fit-content;
+  }
+  .q-sum-cell {
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .q-sum {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .q-concept-inline {
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .q-type {
+    font-size: 0.78rem;
+    color: #475569;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .q-date {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .q-arrow {
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    transition: transform 0.15s;
+    user-select: none;
+  }
+  .q-item.open .q-arrow { transform: rotate(90deg); color: var(--primary); }
+  @media (max-width: 820px) {
+    .drill-thead { display: none; }
+    .q-row {
+      grid-template-columns: 44px 48px minmax(0, 1fr) 20px;
+      gap: 6px 8px;
+    }
+    .q-concept-inline, .q-type, .q-date { display: none; }
+  }
+  .q-detail {
+    display: none;
+    border-top: 1px solid var(--border);
+    background: #fafbfd;
+    padding: 14px 16px;
+  }
+  .q-item.open .q-detail { display: block; }
+  .q-meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    font-size: 0.8rem;
+    color: #475569;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .q-meta-main {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    min-width: 0;
+  }
+  .q-meta-main span strong { color: var(--text); font-weight: 700; }
+  .qa-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 900px) { .qa-grid { grid-template-columns: 1fr; } }
+  .qa-block {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+  .qa-label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .qa-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.86rem;
+    line-height: 1.62;
+    margin: 0;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .q-kws-inline {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .q-edit-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .q-edit-bar label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .edit-sub {
+    height: 32px;
+    min-width: 240px;
+    max-width: 100%;
+    flex: 1 1 240px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 0 8px;
+    font-size: 0.82rem;
+    background: var(--surface-sub);
+    color: var(--text);
+  }
+  .btn-save-sub {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-save-sub:hover { background: #1d4ed8; }
+  .btn-exclude-post {
+    color: #dc2626;
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+  .btn-exclude-post:hover { background: #fee2e2; }
+  .q-edit-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9999;
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    display: none;
+  }
+  .toast.error { background: #b91c1c; }
+  .ext-link {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .ext-link:hover { text-decoration: underline; }
+  .pagination-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .page-info {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .page-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+  .pg-btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .pg-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+  .pg-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .pg-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .pg-ellipsis {
+    padding: 0 5px;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .empty {
+    text-align: center;
+    padding: 36px 12px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>2022 개정 통합과학 인강 Q&amp;A 분석 대시보드</h1>
+      <div class="subtitle">수험생 개념 막힘·오개념 빈도 파악 및 교재 집필 포인트 드릴다운</div>
+    </div>
+    <div class="meta-pill" id="meta-pill">생성 시각 불러오는 중...</div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">총 수집 Q&amp;A (필터 적용)</div>
+      <div class="kpi-val" id="kpi-total">0</div>
+      <div class="kpi-sub" id="kpi-total-sub">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">AI 분류 완료</div>
+      <div class="kpi-val" id="kpi-classified">0</div>
+      <div class="kpi-sub" id="kpi-classified-sub">0%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">최다 질문 대단원</div>
+      <div class="kpi-val" id="kpi-top-major">-</div>
+      <div class="kpi-sub" id="kpi-top-major-sub">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">최다 질문 중단원</div>
+      <div class="kpi-val" id="kpi-top-sub">-</div>
+      <div class="kpi-sub" id="kpi-top-sub-sub">-</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">최대 비중 질문 유형</div>
+      <div class="kpi-val" id="kpi-top-qtype">-</div>
+      <div class="kpi-sub" id="kpi-top-qtype-sub">-</div>
+    </div>
+  </section>
+
+  <section class="filter-bar">
+    <div class="filter-row">
+      <div class="field">
+        <label for="f-site">강사 / 사이트</label>
+        <select id="f-site"></select>
+      </div>
+      <div class="field">
+        <label for="f-subject">과목</label>
+        <select id="f-subject"></select>
+      </div>
+      <div class="field">
+        <label for="f-major">대단원</label>
+        <select id="f-major"></select>
+      </div>
+      <div class="field">
+        <label for="f-sub">중단원 (1A~2P)</label>
+        <select id="f-sub"></select>
+      </div>
+      <div class="field">
+        <label for="f-qtype">질문 유형</label>
+        <select id="f-qtype"></select>
+      </div>
+      <div class="field">
+        <label for="f-kw">키워드 검색 (제목·본문·핵심개념·요약)</label>
+        <input id="f-kw" type="search" placeholder="예: 핵융합, 스펙트럼, 자유낙하..." />
+      </div>
+      <button id="btn-reset" class="btn" type="button">초기화</button>
+    </div>
+    <div class="chips" id="active-chips"></div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">단원별 질문 빈도</h2>
+          <div class="card-hint">막대를 클릭하면 해당 단원으로 즉시 필터링됩니다</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <div class="seg" id="seg-level">
+            <button type="button" data-val="major" class="active">대단원</button>
+            <button type="button" data-val="sub">중단원</button>
+          </div>
+          <div class="seg" id="seg-sort">
+            <button type="button" data-val="curriculum" class="active">교육과정순</button>
+            <button type="button" data-val="count">빈도순</button>
+          </div>
+        </div>
+      </div>
+      <div class="chart-box tall" id="box-units"><canvas id="chart-units"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">질문 유형 분포</h2>
+          <div class="card-hint">유형을 클릭하면 해당 유형만 필터링됩니다</div>
+        </div>
+      </div>
+      <div class="chart-box tall"><canvas id="chart-qtype"></canvas></div>
+    </div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" id="compare-title">강사별 단원 질문 비중 비교 (%)</h2>
+          <div class="card-hint">각 사이트 전체 대비 비율(%)로 정규화 · 툴팁에 실제 건수 표시 (상단 대단원/중단원 전환 연동)</div>
+        </div>
+      </div>
+      <div class="chart-box" id="box-compare"><canvas id="chart-compare"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">헷갈림 TOP 핵심 개념</h2>
+          <div class="card-hint">클릭 시 해당 개념 키워드로 검색</div>
+        </div>
+      </div>
+      <ul class="top-concepts" id="top-concepts"></ul>
+    </div>
+  </section>
+
+  <section class="card" id="drill-section">
+    <div class="drill-head">
+      <div>
+        <h2 class="card-title">핵심 헷갈림 드릴다운</h2>
+        <div class="card-hint" id="drill-count">0건</div>
+      </div>
+      <div class="drill-tools">
+        <button type="button" class="btn-sm" id="btn-toggle-all">현재 페이지 펼치기</button>
+        <label for="f-page-size">표시</label>
+        <select id="f-page-size" class="drill-select">
+          <option value="20" selected>20건씩</option>
+          <option value="30">30건씩</option>
+          <option value="50">50건씩</option>
+        </select>
+        <label for="f-sort">정렬</label>
+        <select id="f-sort" class="drill-select">
+          <option value="date">최신순</option>
+          <option value="concept">핵심개념순</option>
+        </select>
+      </div>
+    </div>
+    <div class="drill-table">
+      <div class="drill-thead">
+        <span>사이트</span>
+        <span>단원</span>
+        <span>헷갈림 핵심 요약</span>
+        <span>질문 유형</span>
+        <span style="text-align:right;">작성일</span>
+        <span></span>
+      </div>
+      <div id="drill-list"></div>
+    </div>
+    <div class="pagination-bar" id="pagination"></div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="qna-data" type="application/json">__DATA_JSON__</script>
+<script>
+(() => {
+  const PAYLOAD = JSON.parse(document.getElementById('qna-data').textContent);
+  const ROWS = PAYLOAD.records || [];
+  const META = PAYLOAD.meta || {};
+  const SITE_LABELS = META.site_labels || { megastudy: '메가스터디 J&B', megastudy_bgb: '메가스터디 배기범' };
+  const IS_LOCAL_HOST = location.protocol === 'file:'
+    || location.hostname === 'localhost'
+    || location.hostname === '127.0.0.1'
+    || /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);
+  const API_BASE = (location.protocol === 'http:' || location.protocol === 'https:') ? '' : 'http://127.0.0.1:8766';
+  const CURRICULUM = META.curriculum || [];
+  const QTYPES = META.question_types || [
+    '개념 이해', '오개념/혼동', '자료/그래프 해석', '문제 풀이', '단순 강의·교재 문의/기타'
+  ];
+
+  const MAJOR_ORDER = [];
+  const SUB_ORDER = [];
+  const SUBJECT_MAJORS = {};
+  CURRICULUM.forEach(item => {
+    MAJOR_ORDER.push(item.major_unit);
+    if (!SUBJECT_MAJORS[item.subject]) SUBJECT_MAJORS[item.subject] = [];
+    SUBJECT_MAJORS[item.subject].push(item.major_unit);
+    (item.sub_units || []).forEach(s => SUB_ORDER.push(s));
+  });
+
+  const state = {
+    site: 'all',
+    subject: 'all',
+    major: 'all',
+    sub: 'all',
+    qtype: 'all',
+    kw: '',
+    unitLevel: 'major',
+    unitSort: 'curriculum',
+    listSort: 'date',
+    page: 1,
+    pageSize: 20,
+  };
+  let lastFiltered = [];
+
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeUrl(u) {
+    const s = String(u || '').trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+  }
+
+  function subCode(sub) {
+    const m = String(sub || '').match(/^([12][A-Q]):/);
+    return m ? m[1] : '-';
+  }
+
+  const elSite = document.getElementById('f-site');
+  const elSubject = document.getElementById('f-subject');
+  const elMajor = document.getElementById('f-major');
+  const elSub = document.getElementById('f-sub');
+  const elQtype = document.getElementById('f-qtype');
+  const elKw = document.getElementById('f-kw');
+  const elSort = document.getElementById('f-sort');
+  const elPageSize = document.getElementById('f-page-size');
+  const elToggleAll = document.getElementById('btn-toggle-all');
+
+  function initControls() {
+    document.getElementById('meta-pill').textContent =
+      `업데이트: ${META.generated_at || '-'} · 전체 ${ROWS.length}건`;
+
+    elSite.innerHTML = `<option value="all">전체 강사</option>` +
+      Object.entries(SITE_LABELS).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
+
+    const subjects = ['통합과학1', '통합과학2'];
+    elSubject.innerHTML = `<option value="all">전체 과목</option>` +
+      subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+
+    elQtype.innerHTML = `<option value="all">전체 유형</option>` +
+      QTYPES.map(q => `<option value="${esc(q)}">${esc(q)}</option>`).join('');
+
+    populateMajors();
+  }
+
+  function populateMajors() {
+    let majors = [];
+    if (state.subject === 'all') {
+      majors = [...MAJOR_ORDER];
+    } else {
+      majors = SUBJECT_MAJORS[state.subject] || [];
+    }
+    const unique = [...new Set(majors)];
+    const prev = state.major;
+    elMajor.innerHTML = `<option value="all">전체 대단원</option>` +
+      unique.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    if (unique.includes(prev)) {
+      elMajor.value = prev;
+    } else {
+      state.major = 'all';
+      elMajor.value = 'all';
+    }
+    populateSubs();
+  }
+
+  function populateSubs() {
+    let subs = [];
+    CURRICULUM.forEach(c => {
+      if (state.subject !== 'all' && c.subject !== state.subject) return;
+      if (state.major !== 'all' && c.major_unit !== state.major) return;
+      (c.sub_units || []).forEach(s => subs.push(s));
+    });
+    const unique = [...new Set(subs)];
+    const prev = state.sub;
+    elSub.innerHTML = `<option value="all">전체 중단원</option>` +
+      unique.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    if (unique.includes(prev)) {
+      elSub.value = prev;
+    } else {
+      state.sub = 'all';
+      elSub.value = 'all';
+    }
+  }
+
+  function filterRows() {
+    const q = state.kw.trim().toLowerCase();
+    return ROWS.filter(r => {
+      if (state.site !== 'all' && r.site !== state.site) return false;
+      if (state.subject !== 'all' && r.subject !== state.subject) return false;
+      if (state.major !== 'all' && r.major !== state.major) return false;
+      if (state.sub !== 'all' && r.sub !== state.sub) return false;
+      if (state.qtype !== 'all' && r.qtype !== state.qtype) return false;
+      if (q) {
+        const hay = [
+          r.title, r.q, r.a, r.concept, r.summary, r.major, r.sub, r.lecture_tag,
+          ...(r.keywords || [])
+        ].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function topEntry(map) {
+    let bestK = '-', bestV = 0;
+    for (const [k, v] of map.entries()) {
+      if (v > bestV) { bestK = k; bestV = v; }
+    }
+    return [bestK, bestV];
+  }
+
+  function countBy(arr, keyFn) {
+    const m = new Map();
+    for (const x of arr) {
+      const k = keyFn(x);
+      if (!k) continue;
+      m.set(k, (m.get(k) || 0) + 1);
+    }
+    return m;
+  }
+
+  function updateKPIs(filtered) {
+    const total = filtered.length;
+    const classified = filtered.filter(r => r.subject && r.subject !== '미분류');
+    const clsCnt = classified.length;
+    const clsPct = total ? ((clsCnt / total) * 100).toFixed(1) : '0.0';
+
+    const majorMap = countBy(classified, r => r.major);
+    const subMap = countBy(classified, r => r.sub);
+    const qtypeMap = countBy(classified, r => r.qtype);
+
+    const [topM, topMCnt] = topEntry(majorMap);
+    const [topS, topSCnt] = topEntry(subMap);
+    const [topQ, topQCnt] = topEntry(qtypeMap);
+    const qPct = clsCnt ? ((topQCnt / clsCnt) * 100).toFixed(1) : '0.0';
+
+    document.getElementById('kpi-total').textContent = total.toLocaleString();
+    document.getElementById('kpi-total-sub').textContent =
+      `J&B ${filtered.filter(r => r.site === 'megastudy').length} · 배기범 ${filtered.filter(r => r.site === 'megastudy_bgb').length}`;
+    document.getElementById('kpi-classified').textContent = clsCnt.toLocaleString();
+    document.getElementById('kpi-classified-sub').textContent = `전체의 ${clsPct}%`;
+    document.getElementById('kpi-top-major').textContent = topM;
+    document.getElementById('kpi-top-major-sub').textContent = topMCnt ? `${topMCnt}건` : '-';
+    document.getElementById('kpi-top-sub').textContent = topS;
+    document.getElementById('kpi-top-sub-sub').textContent = topSCnt ? `${topSCnt}건` : '-';
+    document.getElementById('kpi-top-qtype').textContent = topQ;
+    document.getElementById('kpi-top-qtype-sub').textContent = topQCnt ? `${topQCnt}건 (${qPct}%)` : '-';
+  }
+
+  function renderChips() {
+    const chips = [];
+    if (state.site !== 'all') chips.push(['site', `강사: ${SITE_LABELS[state.site] || state.site}`]);
+    if (state.subject !== 'all') chips.push(['subject', `과목: ${state.subject}`]);
+    if (state.major !== 'all') chips.push(['major', `대단원: ${state.major}`]);
+    if (state.sub !== 'all') chips.push(['sub', `중단원: ${state.sub}`]);
+    if (state.qtype !== 'all') chips.push(['qtype', `유형: ${state.qtype}`]);
+    if (state.kw.trim()) chips.push(['kw', `검색: ${state.kw.trim()}`]);
+
+    const box = document.getElementById('active-chips');
+    box.innerHTML = chips.map(([key, label]) =>
+      `<span class="chip">${esc(label)} <button type="button" data-clear="${esc(key)}">&times;</button></span>`
+    ).join('');
+  }
+
+  let chartUnits, chartQtype, chartCompare;
+  let compareAxis = 'x';
+
+  function buildCompareChart(axis) {
+    if (chartCompare) chartCompare.destroy();
+    compareAxis = axis;
+    const isHorizontal = axis === 'y';
+    const scales = isHorizontal
+      ? {
+          x: { type: 'linear', beginAtZero: true, title: { display: true, text: '비중 (%)' } },
+          y: { type: 'category', title: { display: false } },
+        }
+      : {
+          y: { type: 'linear', beginAtZero: true, title: { display: true, text: '비중 (%)' } },
+          x: { type: 'category', title: { display: false } },
+        };
+
+    chartCompare = new Chart(document.getElementById('chart-compare'), {
+      type: 'bar',
+      data: {
+        labels: [],
+        datasets: [
+          { label: SITE_LABELS.megastudy || '메가스터디 J&B', data: [], backgroundColor: '#0284c7', borderRadius: 5, rawCounts: [] },
+          { label: SITE_LABELS.megastudy_bgb || '메가스터디 배기범', data: [], backgroundColor: '#7c3aed', borderRadius: 5, rawCounts: [] },
+        ]
+      },
+      options: {
+        indexAxis: axis,
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 180 },
+        scales,
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const raw = ctx.dataset.rawCounts?.[ctx.dataIndex] ?? 0;
+                const val = isHorizontal ? ctx.parsed.x : ctx.parsed.y;
+                return `${ctx.dataset.label}: ${val}% (${raw}건)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  function initCharts() {
+    chartUnits = new Chart(document.getElementById('chart-units'), {
+      type: 'bar',
+      data: { labels: [], datasets: [{ label: '질문 수', data: [], backgroundColor: '#2563eb', borderRadius: 6 }] },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 180 },
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+        onClick: (_, els) => {
+          if (!els.length) return;
+          const label = chartUnits.data.labels[els[0].index];
+          if (state.unitLevel === 'major') {
+            state.major = (state.major === label) ? 'all' : label;
+            elMajor.value = state.major;
+            populateSubs();
+          } else {
+            state.sub = (state.sub === label) ? 'all' : label;
+            elSub.value = state.sub;
+          }
+          state.page = 1;
+          render();
+        }
+      }
+    });
+
+    chartQtype = new Chart(document.getElementById('chart-qtype'), {
+      type: 'doughnut',
+      data: {
+        labels: [],
+        datasets: [{
+          data: [],
+          backgroundColor: ['#2563eb', '#ef4444', '#f59e0b', '#10b981', '#94a3b8'],
+          borderWidth: 2,
+          borderColor: '#ffffff',
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 180 },
+        plugins: { legend: { position: 'bottom' } },
+        onClick: (_, els) => {
+          if (!els.length) return;
+          const label = chartQtype.data.labels[els[0].index];
+          if (label === '미분류') return;
+          state.qtype = (state.qtype === label) ? 'all' : label;
+          elQtype.value = state.qtype;
+          state.page = 1;
+          render();
+        }
+      }
+    });
+
+    buildCompareChart('x');
+  }
+
+  function updateCharts(filtered) {
+    // 1. Unit bar chart
+    const field = state.unitLevel === 'major' ? 'major' : 'sub';
+    const orderList = state.unitLevel === 'major' ? MAJOR_ORDER : SUB_ORDER;
+    const uMap = countBy(filtered, r => r[field]);
+    let labels = [...uMap.keys()];
+    if (state.unitSort === 'curriculum') {
+      labels.sort((a, b) => {
+        const ia = orderList.indexOf(a);
+        const ib = orderList.indexOf(b);
+        return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
+      });
+    } else {
+      labels.sort((a, b) => (uMap.get(b) || 0) - (uMap.get(a) || 0));
+    }
+    const boxUnits = document.getElementById('box-units');
+    boxUnits.style.height = state.unitLevel === 'sub' ? `${Math.max(360, labels.length * 26)}px` : '360px';
+    const activeUnit = state.unitLevel === 'major' ? state.major : state.sub;
+    chartUnits.data.labels = labels;
+    chartUnits.data.datasets[0].data = labels.map(l => uMap.get(l) || 0);
+    chartUnits.data.datasets[0].backgroundColor = labels.map(l =>
+      activeUnit !== 'all' && l === activeUnit ? '#1d4ed8' : (activeUnit !== 'all' ? '#cbd5e1' : '#3b82f6')
+    );
+    chartUnits.resize();
+    chartUnits.update();
+
+    // 2. Question type doughnut
+    const qtMap = countBy(filtered, r => r.qtype);
+    const qtLabels = QTYPES.filter(k => (qtMap.get(k) || 0) > 0);
+    chartQtype.data.labels = qtLabels;
+    chartQtype.data.datasets[0].data = qtLabels.map(k => qtMap.get(k) || 0);
+    chartQtype.update();
+
+    // 3. Site comparison (%) — supports major or sub level
+    const jbRows = filtered.filter(r => r.site === 'megastudy');
+    const bgbRows = filtered.filter(r => r.site === 'megastudy_bgb');
+    const jbMap = countBy(jbRows, r => r[field]);
+    const bgbMap = countBy(bgbRows, r => r[field]);
+    const cmpUnits = orderList.filter(u => (jbMap.get(u) || 0) + (bgbMap.get(u) || 0) > 0);
+    document.getElementById('compare-title').textContent =
+      state.unitLevel === 'major' ? '강사별 대단원 질문 비중 비교 (%)' : '강사별 중단원 질문 비중 비교 (%)';
+    const boxCmp = document.getElementById('box-compare');
+    boxCmp.style.height = state.unitLevel === 'sub' ? `${Math.max(320, cmpUnits.length * 22)}px` : '300px';
+    const nextAxis = state.unitLevel === 'sub' ? 'y' : 'x';
+    if (nextAxis !== compareAxis) {
+      buildCompareChart(nextAxis);
+    }
+
+    chartCompare.data.labels = cmpUnits;
+    chartCompare.data.datasets[0].rawCounts = cmpUnits.map(m => jbMap.get(m) || 0);
+    chartCompare.data.datasets[0].data = cmpUnits.map(m =>
+      jbRows.length ? Number((((jbMap.get(m) || 0) / jbRows.length) * 100).toFixed(1)) : 0
+    );
+    chartCompare.data.datasets[1].rawCounts = cmpUnits.map(m => bgbMap.get(m) || 0);
+    chartCompare.data.datasets[1].data = cmpUnits.map(m =>
+      bgbRows.length ? Number((((bgbMap.get(m) || 0) / bgbRows.length) * 100).toFixed(1)) : 0
+    );
+    chartCompare.resize();
+    chartCompare.update();
+  }
+
+  function renderTopConcepts(filtered) {
+    const cMap = countBy(filtered.filter(r => r.concept), r => r.concept);
+    const top = [...cMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const ul = document.getElementById('top-concepts');
+    if (!top.length) {
+      ul.innerHTML = `<li class="empty">표시할 핵심 개념이 없습니다.</li>`;
+      return;
+    }
+    ul.innerHTML = top.map(([name, cnt]) => `
+      <li class="concept-row" data-concept="${esc(name)}">
+        <span class="concept-name">${esc(name)}</span>
+        <span class="concept-cnt">${cnt}건</span>
+      </li>
+    `).join('');
+  }
+
+  function updateToggleAllBtn() {
+    const items = document.querySelectorAll('#drill-list .q-item');
+    if (!items.length) {
+      elToggleAll.disabled = true;
+      elToggleAll.textContent = '현재 페이지 펼치기';
+      return;
+    }
+    elToggleAll.disabled = false;
+    const allOpen = [...items].every(el => el.classList.contains('open'));
+    elToggleAll.textContent = allOpen ? '현재 페이지 접기' : '현재 페이지 펼치기';
+  }
+
+  function buildPageNumbers(current, total) {
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, i) => i + 1);
+    }
+    const pages = new Set([1, total, current - 1, current, current + 1]);
+    const sorted = [...pages].filter(p => p >= 1 && p <= total).sort((a, b) => a - b);
+    const out = [];
+    for (let i = 0; i < sorted.length; i++) {
+      if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.push('...');
+      out.push(sorted[i]);
+    }
+    return out;
+  }
+
+  function renderPagination(totalItems, totalPages, startIdx, endIdx) {
+    const wrap = document.getElementById('pagination');
+    if (!totalItems) {
+      wrap.innerHTML = '';
+      return;
+    }
+    const nums = buildPageNumbers(state.page, totalPages);
+    const btnsHtml = [
+      `<button type="button" class="pg-btn" data-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''}>이전</button>`,
+      ...nums.map(p => p === '...'
+        ? `<span class="pg-ellipsis">&hellip;</span>`
+        : `<button type="button" class="pg-btn ${p === state.page ? 'active' : ''}" data-page="${p}">${p}</button>`
+      ),
+      `<button type="button" class="pg-btn" data-page="${state.page + 1}" ${state.page >= totalPages ? 'disabled' : ''}>다음</button>`
+    ].join('');
+
+    wrap.innerHTML = `
+      <div class="page-info">${startIdx + 1}-${endIdx} / 총 ${totalItems.toLocaleString()}건 (${state.page} / ${totalPages}페이지)</div>
+      <div class="page-btns">${btnsHtml}</div>
+    `;
+  }
+
+  function renderDrillList(filtered) {
+    const sorted = [...filtered].sort((a, b) => {
+      if (state.listSort === 'concept') {
+        return (a.concept || 'ㅎ').localeCompare(b.concept || 'ㅎ', 'ko') ||
+               (b.posted_at || '').localeCompare(a.posted_at || '');
+      }
+      return (b.posted_at || '').localeCompare(a.posted_at || '');
+    });
+
+    const total = sorted.length;
+    const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+
+    const startIdx = (state.page - 1) * state.pageSize;
+    const endIdx = Math.min(total, startIdx + state.pageSize);
+    const visible = sorted.slice(startIdx, endIdx);
+
+    document.getElementById('drill-count').textContent = total
+      ? `총 ${total.toLocaleString()}건 중 ${startIdx + 1}-${endIdx}건 · 행을 클릭하면 질문·답변 원문이 펼쳐집니다`
+      : `0건`;
+
+    const listEl = document.getElementById('drill-list');
+    if (!visible.length) {
+      listEl.innerHTML = `<div class="empty">조건에 맞는 Q&amp;A가 없습니다. 필터를 초기화해 보세요.</div>`;
+      renderPagination(0, 1, 0, 0);
+      updateToggleAllBtn();
+      return;
+    }
+
+    listEl.innerHTML = visible.map(r => {
+      const siteCls = r.site === 'megastudy' ? 'mega' : 'bgb';
+      const siteShort = r.site === 'megastudy' ? 'J&B' : '배기범';
+      const siteName = SITE_LABELS[r.site] || r.site;
+      const code = subCode(r.sub);
+      const unitPath = [r.subject, r.major, r.sub].filter(Boolean).join(' > ');
+      const kws = (r.keywords || []).map(k => `#${k}`).join(' ');
+      const hasAns = Boolean((r.a || '').trim());
+      const link = safeUrl(r.url);
+      const subOpts = SUB_ORDER.map(s =>
+        `<option value="${esc(s)}" ${s === r.sub ? 'selected' : ''}>${esc(s)}</option>`
+      ).join('');
+      const editBarHtml = IS_LOCAL_HOST ? `
+            <div class="q-edit-bar">
+              <label>중단원 수정</label>
+              <select class="edit-sub" aria-label="중단원 선택">${subOpts}</select>
+              <button type="button" class="btn-sm btn-save-sub">저장</button>
+              <button type="button" class="btn-sm btn-exclude-post">비과학 제외</button>
+              <span class="q-edit-hint">DB 및 대시보드 즉시 반영</span>
+            </div>` : '';
+      return `
+        <article class="q-item" data-site="${esc(r.site)}" data-id="${esc(r.post_id)}">
+          <div class="q-row" tabindex="0" role="button" aria-expanded="false">
+            <span class="q-site ${siteCls}">${siteShort}</span>
+            <span class="q-code" title="${esc(r.sub || '')}">${esc(code)}</span>
+            <div class="q-sum-cell">
+              <span class="q-sum" title="${esc(r.summary || r.title || '')}">${esc(r.summary || r.title || '(제목 없음)')}</span>
+              ${r.concept ? `<span class="q-concept-inline">· ${esc(r.concept)}</span>` : ''}
+            </div>
+            <span class="q-type" title="${esc(r.qtype || '')}">${esc(r.qtype || '-')}</span>
+            <span class="q-date">${esc(r.posted_at || '')}</span>
+            <span class="q-arrow" aria-hidden="true">&#9656;</span>
+          </div>
+          <div class="q-detail">
+            <div class="q-meta-bar">
+              <div class="q-meta-main">
+                <span><strong>강사</strong> ${esc(siteName)}</span>
+                <span><strong>단원</strong> ${esc(unitPath || '미분류')}</span>
+                ${r.concept ? `<span><strong>개념</strong> ${esc(r.concept)}</span>` : ''}
+                <span><strong>원제목</strong> ${esc(r.title || '-')}</span>
+                ${r.lecture_tag ? `<span><strong>강좌</strong> ${esc(r.lecture_tag)}</span>` : ''}
+              </div>
+              ${link ? `<a class="ext-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">원문 보기 &nearr;</a>` : ''}
+            </div>
+            ${editBarHtml}
+            <div class="qa-grid">
+              <div class="qa-block">
+                <div class="qa-label">학생 질문 원문</div>
+                <pre class="qa-text">${esc(r.q || '(본문 없음)')}</pre>
+              </div>
+              <div class="qa-block">
+                <div class="qa-label">강사/조교 답변 ${hasAns ? '' : '(답변 대기)'}</div>
+                <pre class="qa-text">${esc(hasAns ? r.a : '아직 등록된 답변이 없습니다.')}</pre>
+              </div>
+            </div>
+            ${kws ? `<div class="q-kws-inline">${esc(kws)}</div>` : ''}
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    renderPagination(total, totalPages, startIdx, endIdx);
+    updateToggleAllBtn();
+  }
+
+  function render() {
+    lastFiltered = filterRows();
+    updateKPIs(lastFiltered);
+    renderChips();
+    updateCharts(lastFiltered);
+    renderTopConcepts(lastFiltered);
+    renderDrillList(lastFiltered);
+  }
+
+  // Event bindings
+  elSite.addEventListener('change', () => { state.site = elSite.value; state.page = 1; render(); });
+  elSubject.addEventListener('change', () => {
+    state.subject = elSubject.value;
+    state.sub = 'all';
+    populateMajors();
+    state.page = 1;
+    render();
+  });
+  elMajor.addEventListener('change', () => {
+    state.major = elMajor.value;
+    state.sub = 'all';
+    populateSubs();
+    state.page = 1;
+    render();
+  });
+  elSub.addEventListener('change', () => { state.sub = elSub.value; state.page = 1; render(); });
+  elQtype.addEventListener('change', () => { state.qtype = elQtype.value; state.page = 1; render(); });
+  elSort.addEventListener('change', () => {
+    state.listSort = elSort.value;
+    state.page = 1;
+    renderDrillList(lastFiltered);
+  });
+  elPageSize.addEventListener('change', () => {
+    state.pageSize = Number(elPageSize.value) || 20;
+    state.page = 1;
+    renderDrillList(lastFiltered);
+  });
+
+  let kwTimer = null;
+  elKw.addEventListener('input', () => {
+    clearTimeout(kwTimer);
+    kwTimer = setTimeout(() => {
+      state.kw = elKw.value;
+      state.page = 1;
+      render();
+    }, 180);
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    state.site = 'all'; state.subject = 'all'; state.major = 'all'; state.sub = 'all';
+    state.qtype = 'all'; state.kw = ''; state.page = 1;
+    elSite.value = 'all'; elSubject.value = 'all'; populateMajors(); elQtype.value = 'all'; elKw.value = '';
+    render();
+  });
+
+  document.getElementById('active-chips').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-clear]');
+    if (!btn) return;
+    const key = btn.dataset.clear;
+    if (key === 'kw') { state.kw = ''; elKw.value = ''; }
+    else if (key === 'site') { state.site = 'all'; elSite.value = 'all'; }
+    else if (key === 'subject') { state.subject = 'all'; elSubject.value = 'all'; populateMajors(); }
+    else if (key === 'major') { state.major = 'all'; elMajor.value = 'all'; populateSubs(); }
+    else if (key === 'sub') { state.sub = 'all'; elSub.value = 'all'; }
+    else if (key === 'qtype') { state.qtype = 'all'; elQtype.value = 'all'; }
+    state.page = 1;
+    render();
+  });
+
+  document.getElementById('seg-level').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-val]');
+    if (!b) return;
+    state.unitLevel = b.dataset.val;
+    document.querySelectorAll('#seg-level button').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+
+  document.getElementById('seg-sort').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-val]');
+    if (!b) return;
+    state.unitSort = b.dataset.val;
+    document.querySelectorAll('#seg-sort button').forEach(x => x.classList.toggle('active', x === b));
+    render();
+  });
+
+  document.getElementById('top-concepts').addEventListener('click', (e) => {
+    const li = e.target.closest('li[data-concept]');
+    if (!li) return;
+    const concept = li.dataset.concept;
+    state.kw = (state.kw === concept) ? '' : concept;
+    elKw.value = state.kw;
+    state.page = 1;
+    render();
+  });
+
+  function toggleRow(row) {
+    const item = row.parentElement;
+    const isOpen = item.classList.toggle('open');
+    row.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    updateToggleAllBtn();
+  }
+
+  let toastTimer = null;
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.toggle('error', Boolean(isError));
+    el.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  }
+
+  function reopenItem(site, postId) {
+    const target = [...document.querySelectorAll('#drill-list .q-item')]
+      .find(el => el.dataset.site === site && el.dataset.id === postId);
+    if (!target) return;
+    target.classList.add('open');
+    const row = target.querySelector('.q-row');
+    if (row) row.setAttribute('aria-expanded', 'true');
+    updateToggleAllBtn();
+  }
+
+  document.getElementById('drill-list').addEventListener('click', async (e) => {
+    const saveBtn = e.target.closest('.btn-save-sub');
+    if (saveBtn) {
+      const item = saveBtn.closest('.q-item');
+      if (!item) return;
+      const site = item.dataset.site;
+      const post_id = item.dataset.id;
+      const sub_unit = item.querySelector('.edit-sub').value;
+      saveBtn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/update`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site, post_id, sub_unit }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const target = ROWS.find(r => r.site === site && r.post_id === post_id);
+        if (target) {
+          target.subject = data.subject;
+          target.major = data.major_unit;
+          target.sub = data.sub_unit;
+        }
+        render();
+        reopenItem(site, post_id);
+        showToast(`저장 완료: ${data.sub_unit} (DB 반영)`);
+      } catch (err) {
+        const hint = (location.protocol === 'file:')
+          ? '로컬 서버(.venv/bin/python review_server.py)를 먼저 실행해 주세요.'
+          : (err.message || '요청 실패');
+        showToast(`저장 실패: ${hint}`, true);
+      } finally {
+        saveBtn.disabled = false;
+      }
+      return;
+    }
+
+    const exclBtn = e.target.closest('.btn-exclude-post');
+    if (exclBtn) {
+      const item = exclBtn.closest('.q-item');
+      if (!item) return;
+      const site = item.dataset.site;
+      const post_id = item.dataset.id;
+      if (!confirm('이 글을 비과학/행정 문의로 대시보드에서 제외할까요?')) return;
+      exclBtn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/exclude`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ site, post_id }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const idx = ROWS.findIndex(r => r.site === site && r.post_id === post_id);
+        if (idx >= 0) ROWS.splice(idx, 1);
+        render();
+        showToast('비과학 제외 완료 (DB 반영)');
+      } catch (err) {
+        const hint = (location.protocol === 'file:')
+          ? '로컬 서버(.venv/bin/python review_server.py)를 먼저 실행해 주세요.'
+          : (err.message || '요청 실패');
+        showToast(`제외 실패: ${hint}`, true);
+      } finally {
+        exclBtn.disabled = false;
+      }
+      return;
+    }
+
+    if (e.target.closest('a, select, button')) return;
+    const row = e.target.closest('.q-row');
+    if (row) toggleRow(row);
+  });
+
+  document.getElementById('drill-list').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const row = e.target.closest('.q-row');
+    if (!row) return;
+    e.preventDefault();
+    toggleRow(row);
+  });
+
+  elToggleAll.addEventListener('click', () => {
+    const items = [...document.querySelectorAll('#drill-list .q-item')];
+    if (!items.length) return;
+    const shouldOpen = !items.every(el => el.classList.contains('open'));
+    items.forEach(item => {
+      item.classList.toggle('open', shouldOpen);
+      const row = item.querySelector('.q-row');
+      if (row) row.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+    });
+    updateToggleAllBtn();
+  });
+
+  document.getElementById('pagination').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-page]');
+    if (!btn || btn.disabled) return;
+    const nextPage = Number(btn.dataset.page);
+    if (!Number.isFinite(nextPage) || nextPage === state.page) return;
+    state.page = nextPage;
+    renderDrillList(lastFiltered);
+    document.getElementById('drill-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  initControls();
+  initCharts();
+  render();
+})();
+</script>
+</body>
+</html>
