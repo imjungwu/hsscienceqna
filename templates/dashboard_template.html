@@ -4,24 +4,25 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="robots" content="noindex, nofollow" />
-<title>2022 개정 통합과학 인강 Q&amp;A 분석 대시보드</title>
+<title>통합과학 인강 Q&amp;A 분석</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
   :root {
-    --bg: #f4f6fb;
+    --bg: #fafafa;
     --surface: #ffffff;
-    --surface-sub: #f8fafc;
-    --border: #e2e8f0;
-    --text: #0f172a;
-    --muted: #64748b;
-    --primary: #2563eb;
-    --primary-soft: #eff6ff;
-    --mega: #0284c7;
-    --mega-soft: #e0f2fe;
-    --bgb: #7c3aed;
-    --bgb-soft: #f3e8ff;
-    --radius: 14px;
-    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+    --surface-sub: #f4f4f5;
+    --border: #e4e4e7;
+    --border-strong: #d4d4d8;
+    --text: #18181b;
+    --muted: #71717a;
+    --primary: #18181b;
+    --primary-hover: #27272a;
+    --bar: #334155;
+    --bar-active: #0f172a;
+    --bar-dim: #d4d4d8;
+    --mega: #2c5282;
+    --bgb: #b45309;
+    --radius: 6px;
   }
   * { box-sizing: border-box; }
   body {
@@ -30,176 +31,138 @@
     color: var(--text);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
     line-height: 1.5;
+    font-size: 14px;
   }
   .wrap {
-    max-width: 1380px;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 24px 20px 60px;
+    padding: 20px 20px 56px;
   }
   header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: flex-end;
-    gap: 12px;
-    margin-bottom: 20px;
+    align-items: baseline;
+    gap: 8px 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
   }
   header h1 {
     margin: 0;
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-  .subtitle {
-    color: var(--muted);
-    font-size: 0.9rem;
-    margin-top: 4px;
-  }
-  .meta-pill {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-  @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .kpi-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    box-shadow: var(--shadow);
-  }
-  .kpi-label {
-    font-size: 0.8rem;
-    color: var(--muted);
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-  .kpi-val {
-    font-size: 1.4rem;
-    font-weight: 800;
+    font-size: 1.25rem;
+    font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
-  .kpi-sub {
-    margin-top: 4px;
-    font-size: 0.8rem;
+  .header-meta {
+    font-size: 0.82rem;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
   }
   .filter-bar {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px 18px;
-    box-shadow: var(--shadow);
-    margin-bottom: 18px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
   }
   .filter-row {
     display: grid;
-    grid-template-columns: repeat(5, minmax(130px, 1fr)) minmax(190px, 1.4fr) auto;
-    gap: 10px;
+    grid-template-columns: repeat(5, minmax(120px, 1fr)) minmax(180px, 1.4fr) auto;
+    gap: 8px;
     align-items: end;
   }
   @media (max-width: 1024px) {
     .filter-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 680px) {
-    .wrap { padding: 16px 12px 48px; }
+    .wrap { padding: 14px 12px 44px; }
     .filter-row { grid-template-columns: 1fr; }
     .edit-sub { min-width: 0; width: 100%; flex: 1 1 100%; }
   }
+  .field { min-width: 0; }
   .field label {
     display: block;
-    font-size: 0.76rem;
-    font-weight: 700;
+    font-size: 0.75rem;
+    font-weight: 600;
     color: var(--muted);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .field select, .field input {
     width: 100%;
-    height: 38px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 0 10px;
-    font-size: 0.9rem;
-    background: var(--surface-sub);
+    height: 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 0 9px;
+    font-size: 0.84rem;
+    background: var(--surface);
     color: var(--text);
     outline: none;
   }
   .field select:focus, .field input:focus {
     border-color: var(--primary);
-    background: #fff;
   }
   .btn {
-    height: 38px;
-    padding: 0 14px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
     background: var(--surface-sub);
     color: var(--text);
-    font-size: 0.86rem;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.15s;
+    white-space: nowrap;
   }
-  .btn:hover { background: #e2e8f0; }
-  .btn.active {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
+  .btn:hover { background: #e4e4e7; }
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 12px;
+    gap: 6px;
+    margin-top: 10px;
   }
   .chips:empty { display: none; }
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--primary-soft);
-    color: var(--primary);
-    font-size: 0.8rem;
-    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 0.78rem;
+    font-weight: 500;
   }
   .chip button {
     border: none;
     background: none;
-    color: inherit;
-    font-weight: 800;
+    color: var(--muted);
+    font-weight: 700;
     cursor: pointer;
     padding: 0;
     line-height: 1;
   }
-  .charts-grid {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 18px;
-    margin-bottom: 18px;
+  .chip button:hover { color: var(--text); }
+  .panel-full {
+    margin-bottom: 14px;
   }
-  @media (max-width: 1000px) { .charts-grid { grid-template-columns: 1fr; } }
+  .charts-grid-2 {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 960px) {
+    .charts-grid-2 { grid-template-columns: 1fr; }
+  }
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px 20px;
-    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    min-width: 0;
   }
   .card-head {
     display: flex;
@@ -207,122 +170,103 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+  }
+  .card-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
   }
   .card-title {
-    font-size: 1rem;
+    font-size: 0.94rem;
     font-weight: 700;
     margin: 0;
+    color: var(--text);
   }
-  .card-hint {
-    font-size: 0.78rem;
+  .card-note {
+    font-size: 12px;
     color: var(--muted);
   }
   .seg {
     display: inline-flex;
-    gap: 4px;
+    gap: 2px;
     background: var(--surface-sub);
     border: 1px solid var(--border);
-    padding: 3px;
-    border-radius: 9px;
+    padding: 2px;
+    border-radius: 5px;
   }
   .seg button {
     border: none;
     background: transparent;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 3px;
+    font-size: 0.76rem;
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
   }
   .seg button.active {
-    background: #fff;
-    color: var(--primary);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
   }
   .chart-box {
     position: relative;
-    height: 340px;
-  }
-  .chart-box.tall { height: 420px; }
-  .top-concepts {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    max-height: 340px;
-    overflow-y: auto;
-  }
-  .concept-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    background: var(--surface-sub);
-    border: 1px solid var(--border);
-    cursor: pointer;
-    transition: 0.12s;
-  }
-  .concept-row:hover { border-color: var(--primary); background: var(--primary-soft); }
-  .concept-name { font-size: 0.88rem; font-weight: 600; }
-  .concept-cnt {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: var(--primary);
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 2px 9px;
-    flex-shrink: 0;
+    width: 100%;
+    height: 250px;
+    min-width: 0;
   }
   .drill-head {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: 8px 12px;
     margin-bottom: 10px;
   }
   .drill-tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px 8px;
+  }
+  .tool-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
   }
   .drill-tools label {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--muted);
-    font-weight: 700;
+    font-weight: 600;
   }
   .drill-select {
-    height: 32px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 0 8px;
-    font-size: 0.82rem;
-    background: var(--surface-sub);
+    height: 30px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    padding: 0 7px;
+    font-size: 0.8rem;
+    background: var(--surface);
     color: var(--text);
   }
   .btn-sm {
-    height: 32px;
+    height: 30px;
     padding: 0 10px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
     background: var(--surface-sub);
     color: var(--text);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
   }
-  .btn-sm:hover { background: #e2e8f0; }
+  .btn-sm:hover:not(:disabled) { background: #e4e4e7; }
+  .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
   .drill-table {
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 4px;
     overflow: hidden;
     background: var(--surface);
   }
@@ -331,14 +275,14 @@
     grid-template-columns: 52px 54px minmax(0, 1fr) 110px 92px 22px;
     align-items: center;
     gap: 10px;
-    padding: 0 14px;
+    padding: 0 12px;
   }
   .drill-thead {
-    height: 34px;
+    height: 32px;
     background: var(--surface-sub);
     border-bottom: 1px solid var(--border);
     font-size: 0.74rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--muted);
   }
   .q-item {
@@ -346,15 +290,14 @@
   }
   .q-item:last-child { border-bottom: none; }
   .q-row {
-    min-height: 42px;
-    padding-top: 8px;
-    padding-bottom: 8px;
+    min-height: 40px;
+    padding-top: 7px;
+    padding-bottom: 7px;
     cursor: pointer;
-    transition: background 0.12s;
     outline: none;
   }
-  .q-row:hover, .q-row:focus-visible { background: #f8fafc; }
-  .q-item.open .q-row { background: #f1f5f9; }
+  .q-row:hover, .q-row:focus-visible { background: #fafafa; }
+  .q-item.open .q-row { background: var(--surface-sub); }
   .q-site {
     font-size: 0.76rem;
     font-weight: 700;
@@ -365,12 +308,12 @@
   .q-code {
     display: inline-block;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    color: #334155;
-    background: #f1f5f9;
-    border: 1px solid #e2e8f0;
-    border-radius: 5px;
+    color: #3f3f46;
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    border-radius: 4px;
     padding: 1px 6px;
     text-align: center;
     width: fit-content;
@@ -382,8 +325,8 @@
     gap: 8px;
   }
   .q-sum {
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 0.88rem;
+    font-weight: 500;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
@@ -397,39 +340,49 @@
   }
   .q-type {
     font-size: 0.78rem;
-    color: #475569;
+    color: #52525b;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .q-date {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: var(--muted);
     text-align: right;
     white-space: nowrap;
   }
   .q-arrow {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--muted);
     text-align: center;
-    transition: transform 0.15s;
+    transition: transform 0.12s;
     user-select: none;
   }
-  .q-item.open .q-arrow { transform: rotate(90deg); color: var(--primary); }
+  .q-item.open .q-arrow { transform: rotate(90deg); color: var(--text); }
   @media (max-width: 820px) {
     .drill-thead { display: none; }
     .q-row {
-      grid-template-columns: 44px 48px minmax(0, 1fr) 20px;
+      grid-template-columns: 44px 44px minmax(0, 1fr) 18px;
       gap: 6px 8px;
+      align-items: start;
+    }
+    .q-site, .q-code, .q-arrow { padding-top: 2px; }
+    .q-sum {
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      line-height: 1.4;
+      font-size: 0.85rem;
     }
     .q-concept-inline, .q-type, .q-date { display: none; }
   }
   .q-detail {
     display: none;
     border-top: 1px solid var(--border);
-    background: #fafbfd;
-    padding: 14px 16px;
+    background: #fafafa;
+    padding: 12px 14px;
   }
   .q-item.open .q-detail { display: block; }
   .q-meta-bar {
@@ -437,12 +390,12 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px 14px;
-    font-size: 0.8rem;
-    color: #475569;
+    gap: 6px 14px;
+    font-size: 0.78rem;
+    color: #52525b;
     margin-bottom: 10px;
     padding-bottom: 8px;
-    border-bottom: 1px dashed var(--border);
+    border-bottom: 1px solid var(--border);
   }
   .q-meta-main {
     display: flex;
@@ -450,66 +403,66 @@
     gap: 6px 14px;
     min-width: 0;
   }
-  .q-meta-main span strong { color: var(--text); font-weight: 700; }
+  .q-meta-main span strong { color: var(--text); font-weight: 600; }
   .qa-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 10px;
   }
   @media (max-width: 900px) { .qa-grid { grid-template-columns: 1fr; } }
   .qa-block {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 11px 13px;
+    border-radius: 4px;
+    padding: 10px 12px;
   }
   .qa-label {
     font-size: 0.74rem;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--muted);
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
   .qa-text {
     white-space: pre-wrap;
     word-break: break-word;
-    font-size: 0.86rem;
-    line-height: 1.62;
+    font-size: 0.84rem;
+    line-height: 1.6;
     margin: 0;
     font-family: inherit;
     color: var(--text);
   }
   .q-kws-inline {
     margin-top: 8px;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--muted);
   }
   .q-edit-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 10px;
     padding: 8px 10px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 4px;
     background: var(--surface);
   }
   .q-edit-bar label {
-    font-size: 0.78rem;
-    font-weight: 700;
+    font-size: 0.76rem;
+    font-weight: 600;
     color: var(--muted);
     white-space: nowrap;
   }
   .edit-sub {
-    height: 32px;
+    height: 30px;
     min-width: 240px;
     max-width: 100%;
     flex: 1 1 240px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
     padding: 0 8px;
-    font-size: 0.82rem;
-    background: var(--surface-sub);
+    font-size: 0.8rem;
+    background: var(--surface);
     color: var(--text);
   }
   .btn-save-sub {
@@ -517,15 +470,15 @@
     color: #fff;
     border-color: var(--primary);
   }
-  .btn-save-sub:hover { background: #1d4ed8; }
+  .btn-save-sub:hover:not(:disabled) { background: var(--primary-hover); }
   .btn-exclude-post {
-    color: #dc2626;
+    color: #b91c1c;
     border-color: #fecaca;
     background: #fef2f2;
   }
-  .btn-exclude-post:hover { background: #fee2e2; }
+  .btn-exclude-post:hover:not(:disabled) { background: #fee2e2; }
   .q-edit-hint {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: var(--muted);
   }
   .toast {
@@ -533,33 +486,33 @@
     right: 20px;
     bottom: 20px;
     z-index: 9999;
-    background: #0f172a;
+    background: var(--primary);
     color: #fff;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-size: 0.84rem;
+    padding: 9px 14px;
+    border-radius: 4px;
+    font-size: 0.82rem;
     font-weight: 600;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
     display: none;
   }
   .toast.error { background: #b91c1c; }
   .ext-link {
-    color: var(--primary);
-    font-weight: 700;
-    text-decoration: none;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
     white-space: nowrap;
   }
-  .ext-link:hover { text-decoration: underline; }
+  .ext-link:hover { color: var(--mega); }
   .pagination-bar {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-top: 14px;
+    margin-top: 12px;
   }
   .page-info {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--muted);
   }
   .page-btns {
@@ -569,19 +522,18 @@
     gap: 4px;
   }
   .pg-btn {
-    min-width: 32px;
-    height: 32px;
-    padding: 0 9px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
     background: var(--surface);
     color: var(--text);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.12s;
   }
-  .pg-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+  .pg-btn:hover:not(:disabled) { background: var(--surface-sub); border-color: var(--primary); }
   .pg-btn.active {
     background: var(--primary);
     border-color: var(--primary);
@@ -592,60 +544,29 @@
     cursor: not-allowed;
   }
   .pg-ellipsis {
-    padding: 0 5px;
+    padding: 0 4px;
     color: var(--muted);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
   }
   .empty {
     text-align: center;
-    padding: 36px 12px;
+    padding: 32px 12px;
     color: var(--muted);
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
-      <h1>2022 개정 통합과학 인강 Q&amp;A 분석 대시보드</h1>
-      <div class="subtitle">수험생 개념 막힘·오개념 빈도 파악 및 교재 집필 포인트 드릴다운</div>
-    </div>
-    <div class="meta-pill" id="meta-pill">생성 시각 불러오는 중...</div>
+    <h1>통합과학 인강 Q&amp;A 분석</h1>
+    <div class="header-meta" id="meta-summary">불러오는 중...</div>
   </header>
-
-  <section class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-label">총 수집 Q&amp;A (필터 적용)</div>
-      <div class="kpi-val" id="kpi-total">0</div>
-      <div class="kpi-sub" id="kpi-total-sub">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">AI 분류 완료</div>
-      <div class="kpi-val" id="kpi-classified">0</div>
-      <div class="kpi-sub" id="kpi-classified-sub">0%</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">최다 질문 대단원</div>
-      <div class="kpi-val" id="kpi-top-major">-</div>
-      <div class="kpi-sub" id="kpi-top-major-sub">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">최다 질문 중단원</div>
-      <div class="kpi-val" id="kpi-top-sub">-</div>
-      <div class="kpi-sub" id="kpi-top-sub-sub">-</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">최대 비중 질문 유형</div>
-      <div class="kpi-val" id="kpi-top-qtype">-</div>
-      <div class="kpi-sub" id="kpi-top-qtype-sub">-</div>
-    </div>
-  </section>
 
   <section class="filter-bar">
     <div class="filter-row">
       <div class="field">
-        <label for="f-site">강사 / 사이트</label>
+        <label for="f-site">강사</label>
         <select id="f-site"></select>
       </div>
       <div class="field">
@@ -657,7 +578,7 @@
         <select id="f-major"></select>
       </div>
       <div class="field">
-        <label for="f-sub">중단원 (1A~2P)</label>
+        <label for="f-sub">중단원</label>
         <select id="f-sub"></select>
       </div>
       <div class="field">
@@ -665,52 +586,40 @@
         <select id="f-qtype"></select>
       </div>
       <div class="field">
-        <label for="f-kw">키워드 검색 (제목·본문·핵심개념·요약)</label>
-        <input id="f-kw" type="search" placeholder="예: 핵융합, 스펙트럼, 자유낙하..." />
+        <label for="f-kw">검색</label>
+        <input id="f-kw" type="search" placeholder="제목·본문·개념·키워드" />
       </div>
       <button id="btn-reset" class="btn" type="button">초기화</button>
     </div>
     <div class="chips" id="active-chips"></div>
   </section>
 
-  <section class="charts-grid">
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h2 class="card-title">단원별 질문 빈도</h2>
-          <div class="card-hint">막대를 클릭하면 해당 단원으로 즉시 필터링됩니다</div>
+  <section class="card panel-full">
+    <div class="card-head">
+      <div class="card-title-row">
+        <h2 class="card-title">단원별 질문 빈도</h2>
+        <span class="card-note">막대 클릭 시 필터링</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div class="seg" id="seg-level">
+          <button type="button" data-val="major" class="active">대단원</button>
+          <button type="button" data-val="sub">중단원</button>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <div class="seg" id="seg-level">
-            <button type="button" data-val="major" class="active">대단원</button>
-            <button type="button" data-val="sub">중단원</button>
-          </div>
-          <div class="seg" id="seg-sort">
-            <button type="button" data-val="curriculum" class="active">교육과정순</button>
-            <button type="button" data-val="count">빈도순</button>
-          </div>
+        <div class="seg" id="seg-sort">
+          <button type="button" data-val="curriculum" class="active">교육과정순</button>
+          <button type="button" data-val="count">빈도순</button>
         </div>
       </div>
-      <div class="chart-box tall" id="box-units"><canvas id="chart-units"></canvas></div>
     </div>
-
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h2 class="card-title">질문 유형 분포</h2>
-          <div class="card-hint">유형을 클릭하면 해당 유형만 필터링됩니다</div>
-        </div>
-      </div>
-      <div class="chart-box tall"><canvas id="chart-qtype"></canvas></div>
-    </div>
+    <div class="chart-box" id="box-units"><canvas id="chart-units"></canvas></div>
   </section>
 
-  <section class="charts-grid">
+  <section class="charts-grid-2">
     <div class="card">
       <div class="card-head">
-        <div>
-          <h2 class="card-title" id="compare-title">강사별 단원 질문 비중 비교 (%)</h2>
-          <div class="card-hint">각 사이트 전체 대비 비율(%)로 정규화 · 툴팁에 실제 건수 표시 (상단 대단원/중단원 전환 연동)</div>
+        <div class="card-title-row">
+          <h2 class="card-title" id="compare-title">강사별 대단원 비중 비교 (%)</h2>
+          <span class="card-note">각 강사 전체 대비 비율</span>
         </div>
       </div>
       <div class="chart-box" id="box-compare"><canvas id="chart-compare"></canvas></div>
@@ -718,34 +627,38 @@
 
     <div class="card">
       <div class="card-head">
-        <div>
-          <h2 class="card-title">헷갈림 TOP 핵심 개념</h2>
-          <div class="card-hint">클릭 시 해당 개념 키워드로 검색</div>
+        <div class="card-title-row">
+          <h2 class="card-title">질문 유형 분포</h2>
+          <span class="card-note">막대 클릭 시 필터링</span>
         </div>
       </div>
-      <ul class="top-concepts" id="top-concepts"></ul>
+      <div class="chart-box" id="box-qtype"><canvas id="chart-qtype"></canvas></div>
     </div>
   </section>
 
   <section class="card" id="drill-section">
     <div class="drill-head">
-      <div>
-        <h2 class="card-title">핵심 헷갈림 드릴다운</h2>
-        <div class="card-hint" id="drill-count">0건</div>
+      <div class="card-title-row">
+        <h2 class="card-title">질문 목록</h2>
+        <span class="card-note" id="drill-count">0건</span>
       </div>
       <div class="drill-tools">
         <button type="button" class="btn-sm" id="btn-toggle-all">현재 페이지 펼치기</button>
-        <label for="f-page-size">표시</label>
-        <select id="f-page-size" class="drill-select">
-          <option value="20" selected>20건씩</option>
-          <option value="30">30건씩</option>
-          <option value="50">50건씩</option>
-        </select>
-        <label for="f-sort">정렬</label>
-        <select id="f-sort" class="drill-select">
-          <option value="date">최신순</option>
-          <option value="concept">핵심개념순</option>
-        </select>
+        <span class="tool-group">
+          <label for="f-page-size">표시</label>
+          <select id="f-page-size" class="drill-select">
+            <option value="20" selected>20건씩</option>
+            <option value="30">30건씩</option>
+            <option value="50">50건씩</option>
+          </select>
+        </span>
+        <span class="tool-group">
+          <label for="f-sort">정렬</label>
+          <select id="f-sort" class="drill-select">
+            <option value="date">최신순</option>
+            <option value="concept">핵심개념순</option>
+          </select>
+        </span>
       </div>
     </div>
     <div class="drill-table">
@@ -825,6 +738,13 @@
     return m ? m[1] : '-';
   }
 
+  function formatDateOnly(iso) {
+    const s = String(iso || '').trim();
+    if (!s) return '-';
+    const m = s.match(/^\d{4}-\d{2}-\d{2}/);
+    return m ? m[0] : s;
+  }
+
   const elSite = document.getElementById('f-site');
   const elSubject = document.getElementById('f-subject');
   const elMajor = document.getElementById('f-major');
@@ -834,11 +754,9 @@
   const elSort = document.getElementById('f-sort');
   const elPageSize = document.getElementById('f-page-size');
   const elToggleAll = document.getElementById('btn-toggle-all');
+  const elMetaSummary = document.getElementById('meta-summary');
 
   function initControls() {
-    document.getElementById('meta-pill').textContent =
-      `업데이트: ${META.generated_at || '-'} · 전체 ${ROWS.length}건`;
-
     elSite.innerHTML = `<option value="all">전체 강사</option>` +
       Object.entries(SITE_LABELS).map(([k, v]) => `<option value="${esc(k)}">${esc(v)}</option>`).join('');
 
@@ -910,14 +828,6 @@
     });
   }
 
-  function topEntry(map) {
-    let bestK = '-', bestV = 0;
-    for (const [k, v] of map.entries()) {
-      if (v > bestV) { bestK = k; bestV = v; }
-    }
-    return [bestK, bestV];
-  }
-
   function countBy(arr, keyFn) {
     const m = new Map();
     for (const x of arr) {
@@ -928,32 +838,15 @@
     return m;
   }
 
-  function updateKPIs(filtered) {
-    const total = filtered.length;
-    const classified = filtered.filter(r => r.subject && r.subject !== '미분류');
-    const clsCnt = classified.length;
-    const clsPct = total ? ((clsCnt / total) * 100).toFixed(1) : '0.0';
-
-    const majorMap = countBy(classified, r => r.major);
-    const subMap = countBy(classified, r => r.sub);
-    const qtypeMap = countBy(classified, r => r.qtype);
-
-    const [topM, topMCnt] = topEntry(majorMap);
-    const [topS, topSCnt] = topEntry(subMap);
-    const [topQ, topQCnt] = topEntry(qtypeMap);
-    const qPct = clsCnt ? ((topQCnt / clsCnt) * 100).toFixed(1) : '0.0';
-
-    document.getElementById('kpi-total').textContent = total.toLocaleString();
-    document.getElementById('kpi-total-sub').textContent =
-      `J&B ${filtered.filter(r => r.site === 'megastudy').length} · 배기범 ${filtered.filter(r => r.site === 'megastudy_bgb').length}`;
-    document.getElementById('kpi-classified').textContent = clsCnt.toLocaleString();
-    document.getElementById('kpi-classified-sub').textContent = `전체의 ${clsPct}%`;
-    document.getElementById('kpi-top-major').textContent = topM;
-    document.getElementById('kpi-top-major-sub').textContent = topMCnt ? `${topMCnt}건` : '-';
-    document.getElementById('kpi-top-sub').textContent = topS;
-    document.getElementById('kpi-top-sub-sub').textContent = topSCnt ? `${topSCnt}건` : '-';
-    document.getElementById('kpi-top-qtype').textContent = topQ;
-    document.getElementById('kpi-top-qtype-sub').textContent = topQCnt ? `${topQCnt}건 (${qPct}%)` : '-';
+  function updateHeaderMeta(filtered) {
+    const dateStr = formatDateOnly(META.generated_at);
+    const jbCnt = filtered.filter(r => r.site === 'megastudy').length;
+    const bgbCnt = filtered.filter(r => r.site === 'megastudy_bgb').length;
+    const isFiltered = filtered.length !== ROWS.length;
+    const countPart = isFiltered
+      ? `표시 ${filtered.length.toLocaleString()} / 전체 ${ROWS.length.toLocaleString()}건`
+      : `전체 ${ROWS.length.toLocaleString()}건`;
+    elMetaSummary.textContent = `${countPart} (J&B ${jbCnt} · 배기범 ${bgbCnt}) · ${dateStr}`;
   }
 
   function renderChips() {
@@ -967,10 +860,37 @@
 
     const box = document.getElementById('active-chips');
     box.innerHTML = chips.map(([key, label]) =>
-      `<span class="chip">${esc(label)} <button type="button" data-clear="${esc(key)}">&times;</button></span>`
+      `<span class="chip">${esc(label)} <button type="button" data-clear="${esc(key)}" aria-label="필터 해제">&times;</button></span>`
     ).join('');
   }
 
+  const CHART_TICK = { color: '#52525b', font: { size: 12 } };
+  const CHART_GRID = { color: '#f4f4f5' };
+  const barEndLabelPlugin = {
+    id: 'barEndLabel',
+    afterDatasetsDraw(chart, _, opts) {
+      if (!opts || !opts.enabled) return;
+      const { ctx } = chart;
+      const ds = chart.data.datasets[0];
+      const meta = chart.getDatasetMeta(0);
+      if (!ds || !meta || !meta.data) return;
+      ctx.save();
+      ctx.font = '600 11px Pretendard, -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = '#52525b';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      meta.data.forEach((bar, idx) => {
+        const val = ds.data[idx] || 0;
+        let text = String(val);
+        if (opts.showPct && ds.totalCount) {
+          const pct = ((val / ds.totalCount) * 100).toFixed(1);
+          text = `${val} (${pct}%)`;
+        }
+        ctx.fillText(text, bar.x + 6, bar.y);
+      });
+      ctx.restore();
+    }
+  };
   let chartUnits, chartQtype, chartCompare;
   let compareAxis = 'x';
 
@@ -980,12 +900,12 @@
     const isHorizontal = axis === 'y';
     const scales = isHorizontal
       ? {
-          x: { type: 'linear', beginAtZero: true, title: { display: true, text: '비중 (%)' } },
-          y: { type: 'category', title: { display: false } },
+          x: { type: 'linear', beginAtZero: true, ticks: CHART_TICK, grid: CHART_GRID, title: { display: true, text: '비중 (%)', color: '#71717a', font: { size: 11 } } },
+          y: { type: 'category', ticks: { ...CHART_TICK, autoSkip: false }, grid: { display: false } },
         }
       : {
-          y: { type: 'linear', beginAtZero: true, title: { display: true, text: '비중 (%)' } },
-          x: { type: 'category', title: { display: false } },
+          y: { type: 'linear', beginAtZero: true, ticks: CHART_TICK, grid: CHART_GRID, title: { display: true, text: '비중 (%)', color: '#71717a', font: { size: 11 } } },
+          x: { type: 'category', ticks: CHART_TICK, grid: { display: false } },
         };
 
     chartCompare = new Chart(document.getElementById('chart-compare'), {
@@ -993,17 +913,37 @@
       data: {
         labels: [],
         datasets: [
-          { label: SITE_LABELS.megastudy || '메가스터디 J&B', data: [], backgroundColor: '#0284c7', borderRadius: 5, rawCounts: [] },
-          { label: SITE_LABELS.megastudy_bgb || '메가스터디 배기범', data: [], backgroundColor: '#7c3aed', borderRadius: 5, rawCounts: [] },
+          {
+            label: SITE_LABELS.megastudy || '메가스터디 J&B',
+            data: [],
+            backgroundColor: '#2c5282',
+            borderRadius: 2,
+            maxBarThickness: 22,
+            rawCounts: []
+          },
+          {
+            label: SITE_LABELS.megastudy_bgb || '메가스터디 배기범',
+            data: [],
+            backgroundColor: '#b45309',
+            borderRadius: 2,
+            maxBarThickness: 22,
+            rawCounts: []
+          },
         ]
       },
       options: {
         indexAxis: axis,
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 180 },
+        animation: { duration: 150 },
+        interaction: { mode: 'index', intersect: false },
         scales,
         plugins: {
+          legend: {
+            position: 'top',
+            align: 'end',
+            labels: { boxWidth: 12, boxHeight: 12, color: '#52525b', font: { size: 12 } }
+          },
           tooltip: {
             callbacks: {
               label: (ctx) => {
@@ -1021,14 +961,31 @@
   function initCharts() {
     chartUnits = new Chart(document.getElementById('chart-units'), {
       type: 'bar',
-      data: { labels: [], datasets: [{ label: '질문 수', data: [], backgroundColor: '#2563eb', borderRadius: 6 }] },
+      plugins: [barEndLabelPlugin],
+      data: {
+        labels: [],
+        datasets: [{
+          label: '질문 수',
+          data: [],
+          backgroundColor: '#334155',
+          borderRadius: 2,
+          maxBarThickness: 22,
+        }]
+      },
       options: {
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 180 },
-        plugins: { legend: { display: false } },
-        scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+        animation: { duration: 150 },
+        layout: { padding: { right: 42 } },
+        plugins: {
+          legend: { display: false },
+          barEndLabel: { enabled: true, showPct: false },
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { ...CHART_TICK, precision: 0 }, grid: CHART_GRID },
+          y: { ticks: { ...CHART_TICK, autoSkip: false }, grid: { display: false } }
+        },
         onClick: (_, els) => {
           if (!els.length) return;
           const label = chartUnits.data.labels[els[0].index];
@@ -1047,25 +1004,47 @@
     });
 
     chartQtype = new Chart(document.getElementById('chart-qtype'), {
-      type: 'doughnut',
+      type: 'bar',
+      plugins: [barEndLabelPlugin],
       data: {
         labels: [],
         datasets: [{
+          label: '질문 수',
           data: [],
-          backgroundColor: ['#2563eb', '#ef4444', '#f59e0b', '#10b981', '#94a3b8'],
-          borderWidth: 2,
-          borderColor: '#ffffff',
+          backgroundColor: '#334155',
+          borderRadius: 2,
+          maxBarThickness: 22,
+          totalCount: 0,
         }]
       },
       options: {
+        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 180 },
-        plugins: { legend: { position: 'bottom' } },
+        animation: { duration: 150 },
+        layout: { padding: { right: 76 } },
+        plugins: {
+          legend: { display: false },
+          barEndLabel: { enabled: true, showPct: true },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                const cnt = ctx.parsed.x || 0;
+                const total = ctx.dataset.totalCount || 0;
+                const pct = total ? ((cnt / total) * 100).toFixed(1) : '0.0';
+                return `${cnt}건 (${pct}%)`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { ...CHART_TICK, precision: 0 }, grid: CHART_GRID },
+          y: { ticks: { ...CHART_TICK, autoSkip: false }, grid: { display: false } }
+        },
         onClick: (_, els) => {
           if (!els.length) return;
           const label = chartQtype.data.labels[els[0].index];
-          if (label === '미분류') return;
+          if (!label || label === '미분류') return;
           state.qtype = (state.qtype === label) ? 'all' : label;
           elQtype.value = state.qtype;
           state.page = 1;
@@ -1093,21 +1072,27 @@
       labels.sort((a, b) => (uMap.get(b) || 0) - (uMap.get(a) || 0));
     }
     const boxUnits = document.getElementById('box-units');
-    boxUnits.style.height = state.unitLevel === 'sub' ? `${Math.max(360, labels.length * 26)}px` : '360px';
+    boxUnits.style.height = state.unitLevel === 'sub' ? `${Math.max(360, labels.length * 24)}px` : '250px';
     const activeUnit = state.unitLevel === 'major' ? state.major : state.sub;
     chartUnits.data.labels = labels;
     chartUnits.data.datasets[0].data = labels.map(l => uMap.get(l) || 0);
     chartUnits.data.datasets[0].backgroundColor = labels.map(l =>
-      activeUnit !== 'all' && l === activeUnit ? '#1d4ed8' : (activeUnit !== 'all' ? '#cbd5e1' : '#3b82f6')
+      activeUnit !== 'all' ? (l === activeUnit ? '#0f172a' : '#d4d4d8') : '#334155'
     );
     chartUnits.resize();
     chartUnits.update();
 
-    // 2. Question type doughnut
+    // 2. Question type horizontal bar chart
     const qtMap = countBy(filtered, r => r.qtype);
-    const qtLabels = QTYPES.filter(k => (qtMap.get(k) || 0) > 0);
+    const qtLabels = QTYPES.filter(k => (qtMap.get(k) || 0) > 0)
+      .sort((a, b) => (qtMap.get(b) || 0) - (qtMap.get(a) || 0));
+    const qtTotal = qtLabels.reduce((acc, k) => acc + (qtMap.get(k) || 0), 0);
     chartQtype.data.labels = qtLabels;
     chartQtype.data.datasets[0].data = qtLabels.map(k => qtMap.get(k) || 0);
+    chartQtype.data.datasets[0].totalCount = qtTotal;
+    chartQtype.data.datasets[0].backgroundColor = qtLabels.map(k =>
+      state.qtype !== 'all' ? (k === state.qtype ? '#0f172a' : '#d4d4d8') : '#334155'
+    );
     chartQtype.update();
 
     // 3. Site comparison (%) — supports major or sub level
@@ -1117,9 +1102,9 @@
     const bgbMap = countBy(bgbRows, r => r[field]);
     const cmpUnits = orderList.filter(u => (jbMap.get(u) || 0) + (bgbMap.get(u) || 0) > 0);
     document.getElementById('compare-title').textContent =
-      state.unitLevel === 'major' ? '강사별 대단원 질문 비중 비교 (%)' : '강사별 중단원 질문 비중 비교 (%)';
+      state.unitLevel === 'major' ? '강사별 대단원 비중 비교 (%)' : '강사별 중단원 비중 비교 (%)';
     const boxCmp = document.getElementById('box-compare');
-    boxCmp.style.height = state.unitLevel === 'sub' ? `${Math.max(320, cmpUnits.length * 22)}px` : '300px';
+    boxCmp.style.height = state.unitLevel === 'sub' ? `${Math.max(320, cmpUnits.length * 22)}px` : '260px';
     const nextAxis = state.unitLevel === 'sub' ? 'y' : 'x';
     if (nextAxis !== compareAxis) {
       buildCompareChart(nextAxis);
@@ -1136,22 +1121,6 @@
     );
     chartCompare.resize();
     chartCompare.update();
-  }
-
-  function renderTopConcepts(filtered) {
-    const cMap = countBy(filtered.filter(r => r.concept), r => r.concept);
-    const top = [...cMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
-    const ul = document.getElementById('top-concepts');
-    if (!top.length) {
-      ul.innerHTML = `<li class="empty">표시할 핵심 개념이 없습니다.</li>`;
-      return;
-    }
-    ul.innerHTML = top.map(([name, cnt]) => `
-      <li class="concept-row" data-concept="${esc(name)}">
-        <span class="concept-name">${esc(name)}</span>
-        <span class="concept-cnt">${cnt}건</span>
-      </li>
-    `).join('');
   }
 
   function updateToggleAllBtn() {
@@ -1221,7 +1190,7 @@
     const visible = sorted.slice(startIdx, endIdx);
 
     document.getElementById('drill-count').textContent = total
-      ? `총 ${total.toLocaleString()}건 중 ${startIdx + 1}-${endIdx}건 · 행을 클릭하면 질문·답변 원문이 펼쳐집니다`
+      ? `${total.toLocaleString()}건 중 ${startIdx + 1}-${endIdx}`
       : `0건`;
 
     const listEl = document.getElementById('drill-list');
@@ -1250,7 +1219,7 @@
               <select class="edit-sub" aria-label="중단원 선택">${subOpts}</select>
               <button type="button" class="btn-sm btn-save-sub">저장</button>
               <button type="button" class="btn-sm btn-exclude-post">비과학 제외</button>
-              <span class="q-edit-hint">DB 및 대시보드 즉시 반영</span>
+              <span class="q-edit-hint">DB·대시보드 즉시 반영</span>
             </div>` : '';
       return `
         <article class="q-item" data-site="${esc(r.site)}" data-id="${esc(r.post_id)}">
@@ -1299,10 +1268,9 @@
 
   function render() {
     lastFiltered = filterRows();
-    updateKPIs(lastFiltered);
+    updateHeaderMeta(lastFiltered);
     renderChips();
     updateCharts(lastFiltered);
-    renderTopConcepts(lastFiltered);
     renderDrillList(lastFiltered);
   }
 
@@ -1379,16 +1347,6 @@
     if (!b) return;
     state.unitSort = b.dataset.val;
     document.querySelectorAll('#seg-sort button').forEach(x => x.classList.toggle('active', x === b));
-    render();
-  });
-
-  document.getElementById('top-concepts').addEventListener('click', (e) => {
-    const li = e.target.closest('li[data-concept]');
-    if (!li) return;
-    const concept = li.dataset.concept;
-    state.kw = (state.kw === concept) ? '' : concept;
-    elKw.value = state.kw;
-    state.page = 1;
     render();
   });
 
